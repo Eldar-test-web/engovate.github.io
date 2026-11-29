@@ -344,7 +344,18 @@
       var n = el.name;
       if (allNames.indexOf(n) < 0) allNames.push(n);
     });
-    var rowNames = allNames.length >= names.length ? allNames : names;
+    var byQ = {};
+    allNames.concat(names).forEach(function (n) {
+      var q = String(n).split("_").pop();
+      if (/^\d+$/.test(q) && !byQ[q]) byQ[q] = n;
+    });
+    var maxQ = 0;
+    [].slice.call(document.querySelectorAll('[id*="question-number-"]')).forEach(function (el) {
+      var m = String(el.id).match(/question-number-(\d+)/);
+      if (m) maxQ = Math.max(maxQ, Number(m[1]));
+    });
+    for (var q = 1; q <= maxQ; q++) if (!byQ[String(q)]) byQ[String(q)] = "__q_" + q;
+    var rowNames = Object.keys(byQ).sort(function (a, b) { return Number(a) - Number(b); }).map(function (k) { return byQ[k]; });
     rowNames.forEach(function (n, i) {
       var result = checkAnswer(n);
       var user = result.user;
