@@ -337,7 +337,15 @@
     }
 
     tbody.innerHTML = "";
-    names.forEach(function (n, i) {
+    // Show every question in the test, even ones whose key was not published.
+    var form = document.querySelector("form[id*='test-form']") || document;
+    var allNames = [];
+    [].slice.call(form.querySelectorAll("[name^='ielts_" + (isListening ? "listening" : "reading") + "_answer_']")).forEach(function (el) {
+      var n = el.name;
+      if (allNames.indexOf(n) < 0) allNames.push(n);
+    });
+    var rowNames = allNames.length >= names.length ? allNames : names;
+    rowNames.forEach(function (n, i) {
       var result = checkAnswer(n);
       var user = result.user;
       var answer = answers[n];
@@ -349,7 +357,7 @@
       var yours = make("td");
       yours.textContent = user || "—";
       var right = make("td");
-      var answerText = answer == null ? "" : String(answer);
+      var answerText = answer == null ? "—" : String(answer);
       if (ok) right.textContent = answerText;
       else {
         var strong = make("strong");
