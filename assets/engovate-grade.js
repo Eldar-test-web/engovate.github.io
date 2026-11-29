@@ -345,9 +345,24 @@
       if (allNames.indexOf(n) < 0) allNames.push(n);
     });
     var byQ = {};
+    function visibleQ(n) {
+      var el = form.querySelector("[name='" + n + "']");
+      if (!el) return null;
+      var node = el.previousElementSibling;
+      var text = (form.innerHTML || "");
+      var idx = text.indexOf('name="' + n + '"');
+      var before = idx >= 0 ? text.slice(Math.max(0, idx - 1500), idx) : "";
+      var ms = before.match(/question-number-(\d+)/g) || [];
+      if (ms.length) return Number(ms[ms.length - 1].replace(/\D/g, ""));
+      return null;
+    }
     allNames.concat(names).forEach(function (n) {
-      var q = String(n).split("_").pop();
-      if (/^\d+$/.test(q) && !byQ[q]) byQ[q] = n;
+      var q = visibleQ(n);
+      if (!q) {
+        var tail = String(n).split("_").pop();
+        if (/^\d+$/.test(tail)) q = Number(tail);
+      }
+      if (q && !byQ[String(q)]) byQ[String(q)] = n;
     });
     var maxQ = 0;
     [].slice.call(document.querySelectorAll('[id*="question-number-"]')).forEach(function (el) {
